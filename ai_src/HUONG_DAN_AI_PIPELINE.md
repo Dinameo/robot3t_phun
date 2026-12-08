@@ -31,8 +31,9 @@
 * **Đặc tính phôi vải mềm (Deformable Object)**: Quần jean / vải dệt không phải vật thể cứng (rigid CAD). Khi công nhân đặt phôi lên bàn gia công, vị trí tâm, góc xoay, nếp nhăn cục bộ, độ xòe ống và kích cỡ (S, M, L) đều thay đổi giữa mỗi chu kỳ.
 * **Không được thu bài toán về 2D thuần túy**: Phun sơn / mài đồ trong công nghiệp yêu cầu khoảng cách súng tới mặt vải $d$ phải giữ nguyên và hướng đầu phun luôn phải vuông góc với bề mặt vải tại mọi nếp nhăn. Do đó, bài toán bắt buộc phải xử lý trong không gian 3 chiều $(X, Y, Z, \vec{n})$.
 * **Nguyên tắc phân quyền an toàn**:
-  > [!IMPORTANT]
-  > **Mạng nơ-ron AI chỉ làm nhiệm vụ nhận dạng (Perception)**: phát hiện vùng vải (Segmentation) và định vị các mốc giải phẫu (Landmarks). **Không để mạng AI trực tiếp sinh chuỗi lệnh điều khiển động cơ robot.** Quỹ đạo hình học phải được sinh qua các thuật toán giải tích và được giám sát bởi **Khóa an toàn (Safety Interlock)**: kiểm tra tầm với, điểm kỳ dị, nguy cơ va chạm bàn trước khi gửi lệnh sang robot thật.
+
+> [!IMPORTANT]
+> **Mạng nơ-ron AI chỉ làm nhiệm vụ nhận dạng (Perception)**: phát hiện vùng vải (Segmentation) và định vị các mốc giải phẫu (Landmarks). **Không để mạng AI trực tiếp sinh chuỗi lệnh điều khiển động cơ robot.** Quỹ đạo hình học phải được sinh qua các thuật toán giải tích và được giám sát bởi **Khóa an toàn (Safety Interlock)**: kiểm tra tầm với, điểm kỳ dị, nguy cơ va chạm bàn trước khi gửi lệnh sang robot thật.
 
 ---
 

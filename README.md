@@ -450,7 +450,7 @@ Trong tab **7. ĐG & An toàn**, công cụ `TrajectoryEvaluationEngine` chấm 
 <div align="center">
   <img src="docs/images/unity_trajectory_evaluation.png" alt="Bảng so sánh định lượng 12 chỉ tiêu và Ma trận quyết định 2 bước cho P1, P2, P3, P4 trong Unity" width="96%" />
   <br />
-  <sub><b>Kết quả Ma trận Quyết định 2 Bước trên một lượt so sánh thực tế trong Unity:</b> <b>P3 (12 Mốc Barycentric)</b> vượt qua Bước 1 và xếp hạng <b>#1 (`65.6 / 100`)</b>; <b>P4 (ICP + CPD)</b> đạt Bước 1 xếp hạng <b>#2 (`61.9 / 100`)</b>, giữ vững thứ tự dưới phép thử độ nhạy trọng số.</sub>
+  <sub><b>Kết quả Ma trận Quyết định 2 Bước trên một lượt so sánh thực tế trong Unity:</b> Chỉ <b>P3 (12 Mốc Barycentric)</b> vượt qua ngưỡng loại Bước 1 (<code>ĐẠT</code>) và xếp hạng <b>#1 (<code>65.6 / 100</code>)</b>; <b>P4 (ICP + CPD)</b> đạt sai số trung bình <code>2.75 mm &le; 5.0 mm</code> nhưng bị lọc ở Bước 1 do bách phân vị <code>P95 = 10.4 mm &gt; 8.0 mm</code> (<code>LOẠI (E_geo=2.8/P95=10.4mm)</code>) và xếp hạng <b>#2 (<code>61.9 / 100</code>)</b> theo tổng điểm trọng số.</sub>
 </div>
 
 ---
@@ -516,7 +516,7 @@ Bảng dưới đây đối chiếu chính xác toàn bộ tham số dòng lện
 | :--- | :--- | :--- | :--- |
 | **`run_server.py`** *(Máy chủ chính)* | `--host` | `127.0.0.1` | Địa chỉ IP lắng nghe cho cả UDP socket và HTTP server. |
 | **`run_server.py`** | `--udp-port` | `5005` | Cổng UDP tốc độ cao nhận lệnh `PING`, `TRIGGER_DETECT`, `CAPTURE_DETECT`, `SAVE_LANDMARK_FEEDBACK`, `RETRAIN_POSE` từ Unity. |
-| **`run_server.py`** | `--http-port` | `5000` | Cổng HTTP phục vụ đồng thời REST API (`/api/status`, `/api/detect`, `/api/capture`, `/api/detect/ply`) và Web Dashboard (`/dashboard`). |
+| **`run_server.py`** | `--http-port` | `5000` | Cổng HTTP phục vụ đồng thời các route REST API mặc định (`/api/status`, `/api/camera/status`, `/api/capture/progress/<id>`, `/api/feedback/status`, `/api/detect`, `/api/custom_draw_3d`, `/api/capture`, `/api/feedback/landmarks`, `/api/feedback/retrain`) và Web Dashboard (`/dashboard`); riêng route tải luồng `/api/detect/ply` chỉ mở khi khởi tạo `serve(..., allow_cloud_detection=True)` kèm `http_guard`. |
 | **`run_server.py`** | `--settings` | `None` | Đường dẫn tệp cấu hình chụp quang học Zivid `.yml` / `.yaml` chuyển cho `ZividCapture`. |
 | **`run_server.py`** | `--serial` | `None` | Số sê-ri camera Zivid cụ thể cần mở khi trạm kết nối nhiều đầu đo. |
 | **`run_server.py`** | `--file-camera` | `None` | Đường dẫn tệp camera ảo Zivid `.zfc` để mô phỏng luồng chụp phần cứng offline. |
@@ -588,7 +588,7 @@ Theo [RobotCameraController.cs](dobot_cr10a/Assets/src/RobotCameraController.cs#
 
 ### 6.3. Ngưỡng Khóa Liên động An toàn (`Safety Interlock`) & Các Định dạng Xuất
 
-Bộ chẩn đoán `RunSafetyDiagnostics` trong [DobotCR10AIKController.cs](dobot_cr10a/Assets/src/DobotCR10AIKController.cs#L4618-L4894) quét toàn bộ danh sách waypoint và phân loại mức độ nghiêm trọng (**Lỗi chặn xuất `Error`** vs **Cảnh báo công nghệ `Warning`**):
+Bộ chẩn đoán `RunDiagnostics` trong [DobotCR10AIKController.cs](dobot_cr10a/Assets/src/DobotCR10AIKController.cs#L4576-L4894) quét toàn bộ danh sách waypoint và phân loại mức độ nghiêm trọng (**Lỗi chặn xuất `Error`** vs **Cảnh báo công nghệ `Warning`**):
 
 | Hạng mục kiểm tra | Điều kiện / Ngưỡng phát hiện trong mã nguồn | Mức độ & Hành động của hệ thống |
 | :--- | :--- | :--- |
@@ -614,7 +614,7 @@ Bộ chẩn đoán `RunSafetyDiagnostics` trong [DobotCR10AIKController.cs](dobo
 | :--- | :--- |
 | **Unity báo lỗi biên dịch hoặc không vào được Play Mode** | Kiểm tra mở đúng phiên bản **Unity `6000.4.5f1`** (URP `17.4.0`) từ thư mục dự án con `dobot_cr10a/`, không mở nhầm thư mục cha của kho Git. |
 | **Bấm `START_AI_SERVER.cmd` báo không tìm thấy Python** | Mở `START_AI_SERVER.cmd`, cập nhật biến `PYTHON_EXE` trỏ tới `.\.venv\Scripts\python.exe` trên máy hiện tại, hoặc chạy thẳng `run_server.py` từ PowerShell. |
-| **`Ping` thành công nhưng bấm `Nhận diện` báo đang khởi tạo** | Đợi cửa sổ terminal in dòng `Models ready: segmentation=best_yolo11_seg.pt | pose=best_yolo11_pose.pt`; đảm bảo tệp `.ply` đầu vào có cả tọa độ `XYZ` lẫn màu `RGB`. |
+| **`Ping` thành công nhưng bấm `Nhận diện` báo đang khởi tạo** | Đợi cửa sổ terminal in dòng `Models ready: segmentation=best_yolo11_seg.pt \| pose=best_yolo11_pose.pt`; đảm bảo tệp `.ply` đầu vào có cả tọa độ `XYZ` lẫn màu `RGB`. |
 | **Camera Zivid không chụp được từ Unity** | Đóng hoặc bấm *Disconnect* camera trong phần mềm **Zivid Studio** trước (mỗi thời điểm chỉ một tiến trình được giữ kết nối độc quyền tới camera); kiểm tra phiên bản gói `pip show zivid` khớp bản Zivid SDK. |
 | **Chụp camera thật báo cần hiệu chuẩn trước khi sinh quỹ đạo** | Khởi động `run_server.py` kèm cờ `--calibration <file.json>` chứa ma trận cứng $\det(R) = +1$ đã giải từ Tab **6. Cấu hình $\rightarrow$ Hiệu chuẩn Camera $\rightarrow$ Giải 4x4 (SVD)**. |
 | **Nút Xuất bị khóa đỏ ở Tab 5** | Mở **Tab 7. ĐG & An toàn $\rightarrow$ Quét lại quỹ đạo** để xem danh sách waypoint vi phạm tầm với/va chạm bàn, sau đó vào **Tab 4. Chỉnh điểm** chọn nhánh IK hợp lệ hoặc giảm cỡ vùng vẽ. |
